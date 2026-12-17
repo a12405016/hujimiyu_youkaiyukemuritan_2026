@@ -2423,8 +2423,28 @@ body.is-lightbox-open {
         margin-inline: -20px;
         padding: 4px 20px 10px;
         overflow-x: auto;
+        /* 横スクロールの箱が縦にもスクロールして上下にズレないよう、縦は固定 */
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
         scroll-snap-type: x mandatory;
         scrollbar-width: none;
+        align-items: stretch;
+    }
+
+    /* カードの出現は上下に動かさず、ふわっと出すだけにする（縦の動きがズレの原因） */
+    [data-carousel]>[data-reveal] {
+        transform: none;
+    }
+
+    /* タップでホバー状態が残ると、カードが浮いたままになるので止める */
+    [data-carousel] .yokai-card:hover {
+        transform: none;
+        box-shadow: 0 0 0 1px #ede3d2;
+    }
+
+    [data-carousel] .yokai-card:hover .yokai-card__img img,
+    [data-carousel] .step:hover .step__img img {
+        transform: none;
     }
 
     [data-carousel]::-webkit-scrollbar {
@@ -2851,6 +2871,26 @@ html.has-ended body {
 .ended.is-leaving .ended__qr {
     opacity: 0;
     transition: opacity .4s var(--ease-soft);
+}
+
+.ended__hint {
+    text-align: center;
+    line-height: 1.7;
+}
+
+.ended__hint-qr::before {
+    content: "／";
+}
+
+/* スマホでは1行に収まらないので、QRの案内は2行目に */
+@media (max-width: 767px) {
+    .ended__hint-qr {
+        display: block;
+    }
+
+    .ended__hint-qr::before {
+        content: none;
+    }
 }
 
 /* PCではQRを読み取れるので、案内はスマホ・タブレットだけ */
