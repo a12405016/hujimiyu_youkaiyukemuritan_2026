@@ -5,6 +5,8 @@
     'use strict';
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // スマホ・タブレット：SVGの揺らぎフィルターは端末に重いので、軽い表現に切り替える
+    const liteMotion = window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
     const root = document.documentElement;
     const header = document.getElementById('header');
 
@@ -18,7 +20,7 @@
 
     // タイトル画像を「湯けむりの揺らぎ」でほどけた状態から、くっきりした状態へ
     const dissolveTitle = () => {
-        if (reduceMotion || !steamMap || !heroTitle) return;
+        if (reduceMotion || liteMotion || !steamMap || !heroTitle) return;
         const duration = 2600;
         const from = 90;
         let start = null;
@@ -56,7 +58,7 @@
 
         // 湯けむりの揺らぎ：from → to へ変化させる
         const dissolve = (from, to, duration, done) => {
-            if (reduceMotion || !endedMap) { if (done) done(); return; }
+            if (reduceMotion || liteMotion || !endedMap) { if (done) done(); return; }
             endedEl.classList.add('is-dissolving');
             let t0 = null;
             const tick = (now) => {
@@ -75,6 +77,8 @@
             };
             requestAnimationFrame(tick);
         };
+
+        if (liteMotion) endedEl.classList.add('is-lite');
 
         // 現れる
         requestAnimationFrame(() => {
@@ -96,12 +100,12 @@
                 endedOpen = false;
                 root.classList.remove('has-ended');
                 if (openingReady) startOpening();
-            }, reduceMotion ? 0 : 700);
+            }, reduceMotion ? 0 : liteMotion ? 950 : 700); // スマホは重なりを減らすため、お知らせが消えてから
 
             setTimeout(() => {
                 endedEl.hidden = true;
                 endedEl.remove();
-            }, reduceMotion ? 50 : 1600);
+            }, reduceMotion ? 50 : liteMotion ? 950 : 1600);
         };
 
         endedEl.addEventListener('click', (e) => {

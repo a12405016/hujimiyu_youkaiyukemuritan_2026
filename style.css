@@ -2946,6 +2946,65 @@ html.has-ended body {
     }
 }
 
+/* スマホ・タブレット用の軽い表現（JSで .is-lite を付ける）
+   ・湯けむりは数を減らし、拡大せず「動き＋透明度」だけで表現
+   ・大きな影や揺らぎフィルターを使わない
+   ・時間を短めにして、指の操作にすぐ反応させる */
+.ended.is-lite {
+    transition: opacity .7s var(--ease-soft) .2s, visibility 0s linear .95s;
+}
+
+.ended.is-lite .ended__steam {
+    inset: -5%;
+}
+
+.ended.is-lite .ended__steam span {
+    background: radial-gradient(closest-side, rgba(255, 252, 246, .9), rgba(255, 252, 246, 0) 70%);
+    will-change: transform, opacity;
+    transition: opacity 1.2s var(--ease-soft), transform 1.4s var(--ease-out);
+}
+
+.ended.is-lite .ended__steam span:nth-child(3),
+.ended.is-lite .ended__steam span:nth-child(4) {
+    display: none;
+}
+
+.ended.is-lite.is-shown .ended__steam span:nth-child(1) { transform: translate3d(-8%, -3%, 0); }
+.ended.is-lite.is-shown .ended__steam span:nth-child(2) { transform: translate3d(8%, -4%, 0); }
+
+.ended.is-lite.is-leaving .ended__steam span {
+    transition: opacity .4s var(--ease-soft), transform .9s var(--ease-out);
+}
+
+.ended.is-lite.is-leaving .ended__steam span:nth-child(1),
+.ended.is-lite.is-leaving .ended__steam span:nth-child(2) {
+    transform: translate3d(0, -18%, 0);
+}
+
+.ended.is-lite .ended__poster {
+    box-shadow: 0 0 0 1px rgba(43, 30, 42, .08), 0 6px 16px rgba(43, 30, 42, .10);
+    will-change: transform, opacity;
+    transition: opacity 1s var(--ease-soft) .1s, transform 1.1s var(--ease-out) .1s;
+}
+
+.ended.is-lite.is-leaving .ended__poster {
+    transform: translate3d(0, -24px, 0);
+    transition: opacity .55s var(--ease-soft), transform .8s var(--ease-out);
+}
+
+.ended.is-lite .ended__enter {
+    transition: opacity .7s var(--ease-soft) .7s, transform .7s var(--ease-out) .7s, background-color .3s;
+}
+
+.ended.is-lite .ended__hint,
+.ended.is-lite .ended__qr {
+    transition-delay: .9s;
+}
+
+.ended.is-lite.is-shown .ended__qr {
+    animation-delay: 1.4s;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .ended,
     .ended *,
