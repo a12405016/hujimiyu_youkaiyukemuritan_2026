@@ -34,6 +34,45 @@
 </head>
 
 <body>
+    <!-- ===== 開催終了のお知らせ（最初に表示 → タップ・スクロールでサイトへ） ===== -->
+    <div class="ended" id="ended" role="dialog" aria-modal="true" aria-labelledby="ended-title" tabindex="-1" hidden>
+        <div class="ended__steam" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="ended__inner">
+            <h2 class="visually-hidden" id="ended-title">「富士見湯 妖怪湯けむり譚」は無事終了いたしました</h2>
+            <div class="ended__poster-wrap">
+                <img class="ended__poster" src="images/finished_poster.webp" width="1200" height="1697"
+                    alt="11月25日〜29日に開催されました、川崎富士見湯×東京造形大学メディアデザイン専攻領域「富士見湯 妖怪湯けむり譚」は無事終了いたしました！ご来場いただき、ありがとうございました！ 東京造形大学メディアデザイン専攻領域3年 有志一同">
+                <!-- ポスター内のQRコードの位置に、タップできるリンクを重ねる -->
+                <a class="ended__qr ended__qr--web" href="#top" data-ended-enter>
+                    <span class="visually-hidden">Webサイトを見る</span></a>
+                <a class="ended__qr ended__qr--ig" href="https://www.instagram.com/fujimiyuzu/" target="_blank"
+                    rel="noopener"><span class="visually-hidden">公式Instagramを開く（新しいタブ）</span></a>
+                <a class="ended__qr ended__qr--x" href="https://x.com/Fujimiyuzu" target="_blank" rel="noopener">
+                    <span class="visually-hidden">公式Xを開く（新しいタブ）</span></a>
+            </div>
+            <button class="ended__enter" id="ended-enter" type="button">
+                <span class="ended__enter-label">サイトを見る</span>
+                <span class="ended__enter-arrow" aria-hidden="true"></span>
+            </button>
+            <p class="ended__hint" aria-hidden="true">タップ・スクロールで進む<span class="ended__hint-qr">／QRコードはタップで開けます</span></p>
+        </div>
+    </div>
+    <svg class="visually-hidden" aria-hidden="true" focusable="false">
+        <filter id="ended-dissolve" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence id="ended-noise" type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="3"
+                result="noise"></feTurbulence>
+            <feDisplacementMap id="ended-map" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R"
+                yChannelSelector="G"></feDisplacementMap>
+        </filter>
+    </svg>
+    <script>
+        // 同じタブで2回目以降は出さない（ちらつき防止のため、本文より先に判定）
+        (function () {
+            try { if (sessionStorage.getItem('endedSeen') === '1') return; } catch (e) { }
+            document.documentElement.classList.add('has-ended');
+            document.getElementById('ended').hidden = false;
+        })();
+    </script>
     <a class="skip-link" href="#main">本文へスキップ</a>
 
     <!-- タイトルのディゾルブ用フィルター（湯けむりのようにほどける） -->

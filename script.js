@@ -40,7 +40,107 @@
         requestAnimationFrame(tick);
     };
 
+    /* ---------------------------------------------------------
+       0. 開催終了のお知らせ：湯けむりの中から現れ、
+          タップ・スクロール・キー操作で湯けむりと一緒にほどけて本編へ
+       --------------------------------------------------------- */
+    const endedEl = document.getElementById('ended');
+    let endedOpen = !!endedEl && !endedEl.hidden;
+    let openingReady = false;
+
+    if (endedOpen) {
+        const endedMap = document.getElementById('ended-map');
+        const endedNoise = document.getElementById('ended-noise');
+        const endedBtn = document.getElementById('ended-enter');
+        let leaving = false;
+
+        // 湯けむりの揺らぎ：from → to へ変化させる
+        const dissolve = (from, to, duration, done) => {
+            if (reduceMotion || !endedMap) { if (done) done(); return; }
+            endedEl.classList.add('is-dissolving');
+            let t0 = null;
+            const tick = (now) => {
+                if (t0 === null) t0 = now;
+                const t = Math.min((now - t0) / duration, 1);
+                const e = 1 - Math.pow(1 - t, 3);
+                const v = from + (to - from) * e;
+                endedMap.setAttribute('scale', v.toFixed(2));
+                const k = Math.min(v / 90, 1);
+                endedNoise.setAttribute('baseFrequency', `${(0.012 + 0.01 * k).toFixed(4)} ${(0.02 + 0.015 * k).toFixed(4)}`);
+                if (t < 1) requestAnimationFrame(tick);
+                else {
+                    if (to === 0) endedEl.classList.remove('is-dissolving');
+                    if (done) done();
+                }
+            };
+            requestAnimationFrame(tick);
+        };
+
+        // 現れる
+        requestAnimationFrame(() => {
+            endedEl.classList.add('is-shown');
+            dissolve(90, 0, 2400);
+        });
+        endedEl.focus({ preventScroll: true });
+
+        const leave = () => {
+            if (leaving) return;
+            leaving = true;
+            try { sessionStorage.setItem('endedSeen', '1'); } catch (e) { }
+            window.scrollTo(0, 0);
+            endedEl.classList.add('is-leaving');
+            dissolve(0, 110, 1100);
+
+            // 湯けむりが晴れ始めたら本編のオープニングを始める
+            setTimeout(() => {
+                endedOpen = false;
+                root.classList.remove('has-ended');
+                if (openingReady) startOpening();
+            }, reduceMotion ? 0 : 700);
+
+            setTimeout(() => {
+                endedEl.hidden = true;
+                endedEl.remove();
+            }, reduceMotion ? 50 : 1600);
+        };
+
+        endedEl.addEventListener('click', (e) => {
+            const link = e.target.closest('a');
+            if (link && !link.hasAttribute('data-ended-enter')) return; // SNSはそのまま新しいタブで開く
+            e.preventDefault();
+            leave();
+        });
+        endedEl.addEventListener('wheel', (e) => { if (e.deltaY > 4) leave(); }, { passive: true });
+
+        let touchY = null;
+        endedEl.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+        endedEl.addEventListener('touchmove', (e) => {
+            if (touchY !== null && touchY - e.touches[0].clientY > 30) leave();
+        }, { passive: true });
+
+        document.addEventListener('keydown', (e) => {
+            if (!endedOpen) return;
+            // SNSリンクにフォーカスがあるときのEnterは、リンクを開く
+            if (e.key === 'Enter' && document.activeElement.matches('.ended__qr:not([data-ended-enter])')) return;
+            if (['Enter', ' ', 'ArrowDown', 'PageDown', 'Escape'].includes(e.key)) {
+                e.preventDefault();
+                leave();
+            } else if (e.key === 'Tab') {
+                // お知らせが出ている間は、お知らせの中だけをTabで移動する
+                const items = [...endedEl.querySelectorAll('a, button')];
+                const i = items.indexOf(document.activeElement);
+                e.preventDefault();
+                const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i + 1) % items.length;
+                items[next].focus();
+            }
+        });
+    }
+
     let started = false;
+    const requestOpening = () => {
+        openingReady = true;
+        if (!endedOpen) startOpening();
+    };
     const startOpening = () => {
         if (started) return;
         started = true;
@@ -51,11 +151,11 @@
     };
 
     if (heroImg && !heroImg.complete) {
-        heroImg.addEventListener('load', startOpening, { once: true });
-        heroImg.addEventListener('error', startOpening, { once: true });
-        setTimeout(startOpening, 2500); // 通信が遅くても待たせすぎない
+        heroImg.addEventListener('load', requestOpening, { once: true });
+        heroImg.addEventListener('error', requestOpening, { once: true });
+        setTimeout(requestOpening, 2500); // 通信が遅くても待たせすぎない
     } else {
-        startOpening();
+        requestOpening();
     }
 
     /* ---------------------------------------------------------
